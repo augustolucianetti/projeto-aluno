@@ -27,6 +27,40 @@ app.post('/aluno', (req, res) => {
 
 app.get('/alunos', async (req, res) => {
 
+
+// PUT para alterar o aluno salvo no banco
+app.put('/aluno/:id', async (req, res) => {
+  const { id } = req.params;
+  const novosDados = req.body;
+
+  try {
+    const alunoAtualizado = await Aluno.findByIdAndUpdate(id, novosDados, { new: true });
+    if (!alunoAtualizado) {
+      return res.status(404).json({ erro: 'Aluno não encontrado' });
+    }
+    res.status(200).json(alunoAtualizado);
+  } catch (erro) {
+    console.error('Erro ao atualizar aluno:', erro);
+    res.status(500).json({ erro: 'Erro ao atualizar aluno' });
+  }
+});
+
+// DELETE para excluir um aluno do banco de dados
+app.delete('/aluno/:id', async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const alunoRemovido = await Aluno.findByIdAndDelete(id);
+    if (!alunoRemovido) {
+      return res.status(404).json({ erro: 'Aluno não encontrado' });
+    }
+    res.status(200).json({ mensagem: 'Aluno deletado com sucesso!' });
+  } catch (erro) {
+    console.error('Erro ao deletar aluno:', erro);
+    res.status(500).json({ erro: 'Erro ao deletar aluno' });
+  }
+});
+
   const nome = req.query.nome
   var listaAlunos
   if(nome != null && nome != "") {
